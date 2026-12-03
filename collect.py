@@ -26,10 +26,17 @@ for appid, wikis in source.items():
         if not matches: raise ValueError("Not found in JP store")
         s=matches[0]
         count=s.get("userRatingCount")
+        for count_key, rating_key in [("userRatingCount","averageUserRating"),("userRatingCountForCurrentVersion","averageUserRatingForCurrentVersion")]:
+            number, rating = s.get(count_key), s.get(rating_key)
+            if number is not None and (not isinstance(number,int) or number < 0):
+                raise ValueError("Invalid rating count")
+            if number and (not isinstance(rating,(int,float)) or not 0 <= rating <= 5):
+                raise ValueError("Invalid average rating")
         item={"appid":int(appid),"country":"jp","rating":s.get("averageUserRating") if count else None,"count":count,"current_rating":s.get("averageUserRatingForCurrentVersion") if s.get("userRatingCountForCurrentVersion") else None,"current_count":s.get("userRatingCountForCurrentVersion"),"version":s.get("version")}
         for wiki in ([wikis] if isinstance(wikis,str) else wikis):
             rows.setdefault(wiki,[]).append(item)
     except Exception as e:
         errors[appid]=str(e)
+        print(f'ERROR {appid}: {e}', flush=True)
     time.sleep(4)
 save(rows,errors)
