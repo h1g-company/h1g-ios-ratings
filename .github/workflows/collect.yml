@@ -1,8 +1,6 @@
 name: Test ratings collection
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 20 * * *'
 permissions:
   contents: read
 concurrency:
